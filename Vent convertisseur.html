@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convertisseur Vent : km/h → daN/m²</title>
+  <meta name="description" content="Convertit la vitesse du vent (km/h) en pression dynamique (daN/m²). Fonctionne hors-ligne une fois installée.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+    :root{ --bg:#0b1020; --card:#151b2f; --muted:#9aa3b2; --text:#eef2ff; --accent:#7c8cff; --accent-2:#a6ffcb; --shadow:0 10px 30px rgba(0,0,0,.35); --radius:18px;}
+    *{box-sizing:border-box} html,body{height:100%}
+    body{ margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(124,140,255,.2), transparent),
+                  radial-gradient(900px 500px at 0% 110%, rgba(166,255,203,.12), transparent), var(--bg);
+      color:var(--text); display:grid; place-items:center; padding:24px; }
+    .app{width:min(680px,100%); background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)) , var(--card);
+         border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+    header{padding:22px 22px 8px 22px; border-bottom:1px solid rgba(255,255,255,.06)}
+    h1{margin:0; font-size:clamp(20px,3vw,28px); letter-spacing:.2px}
+    .sub{margin-top:6px; color:var(--muted); font-size:14px}
+    main{padding:22px; display:grid; gap:18px}
+    label{font-size:14px; color:var(--muted)}
+    .row{display:grid; gap:8px}
+    input[type="number"]{ width:100%; padding:16px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.1);
+      background:rgba(255,255,255,.03); color:var(--text); font-size:18px; outline:none; }
+    input[type="number"]:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,140,255,.25)}
+    .units{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px}
+    .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+    .card{ background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:16px; }
+    .value{font-size:clamp(22px,4vw,30px); font-weight:700}
+    .muted{color:var(--muted)}
+    .btn{ padding:14px 16px; border-radius:14px; font-weight:600; border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(90deg, rgba(124,140,255,.18), rgba(166,255,203,.18));
+      cursor:pointer; transition:transform .04s ease-in-out; font-size:16px; }
+    .btn:active{transform:translateY(1px)}
+    footer{padding:0 22px 22px 22px; color:var(--muted); font-size:13px}
+    code{background:rgba(255,255,255,.06); padding:2px 6px; border-radius:8px}
+    .disclaimer{font-size:12px; margin-top:6px}
+    .install{margin:0 22px 22px 22px; display:none}
+    .install button{ width:100%; padding:14px 16px; border-radius:14px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.06); color:var(--text); font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Convertisseur vent : <span class="muted">km/h → daN/m²</span></h1>
+      <div class="sub">Basé sur la pression dynamique <code>q = 0,613 × V²</code> (V en m/s, 1 daN = 10 N)</div>
+    </header>
+    <main>
+      <div class="row">
+        <label for="v">Vitesse du vent</label>
+        <div class="units">
+          <input id="v" type="number" inputmode="decimal" step="0.1" min="0" placeholder="ex. 50">
+          <span>km/h</span>
+        </div>
+      </div>
+      <button id="calc" class="btn">Convertir</button>
+      <div class="grid">
+        <div class="card">
+          <div class="muted">Pression (daN/m²)</div>
+          <div id="dan" class="value">—</div>
+        </div>
+        <div class="card">
+          <div class="muted">Rappel formule</div>
+          <div style="line-height:1.5">
+            <div><code>V (m/s) = V (km/h) ÷ 3,6</code></div>
+            <div><code>q (N/m²) = 0,613 × V²</code></div>
+            <div><code>q (daN/m²) = 0,0613 × V²</code></div>
+            <div><code>q = 0,00472994 × (km/h)²</code></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="muted">Arrondi</div>
+        <div style="display:flex; gap:10px; margin-top:8px">
+          <label><input type="radio" name="rnd" value="0" checked> entier</label>
+          <label><input type="radio" name="rnd" value="1"> 0,1</label>
+          <label><input type="radio" name="rnd" value="2"> 0,01</label>
+        </div>
+      </div>
+    </main>
+    <div class="install" id="install">
+      <button id="installBtn">Installer l’app</button>
+    </div>
+    <footer>
+      <div>Astuce : appuyez sur <strong>Entrée</strong> pour convertir rapidement.</div>
+      <div class="disclaimer">Hypothèse standard air au niveau de la mer (≈1,225 kg/m³). Utilisation indicative.</div>
+    </footer>
+  </div>
+
+<script>
+// Conversion logic
+(function(){
+  const factor = 0.004729938271604938; // daN/m² par (km/h)²
+  const v = document.getElementById('v');
+  const out = document.getElementById('dan');
+  const btn = document.getElementById('calc');
+  const rnds = [...document.querySelectorAll('input[name="rnd"]')];
+  function format(val){
+    const decimals = Number(rnds.find(r=>r.checked).value);
+    return Number(val).toFixed(decimals).replace('.', ',');
+  }
+  function compute(){
+    const kmh = Number(v.value);
+    if (isNaN(kmh) || kmh < 0) { out.textContent = '—'; return; }
+    const q = factor * kmh * kmh;
+    out.textContent = format(q);
+  }
+  btn.addEventListener('click', compute);
+  v.addEventListener('keydown', e => { if (e.key === 'Enter') compute(); });
+})();
+
+// PWA install flow
+let deferredPrompt;
+const installBlock = document.getElementById('install');
+const installBtn = document.getElementById('installBtn');
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js');
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBlock.style.display = 'block';
+});
+
+installBtn?.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  installBlock.style.display = 'none';
+  deferredPrompt = null;
+});
+</script>
+</body>
+</html>
